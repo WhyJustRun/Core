@@ -164,6 +164,44 @@ class ClubsiteRegistrationTest < ActionDispatch::IntegrationTest
     assert_not MediaStore.new(clubs(:cluba).id, 'Course').exists?(course.id)
   end
 
+  test 'a file that cannot be converted flashes an error and keeps the previous map' do
+    sign_in users(:organizer)
+    course = courses(:race_long)
+    store = MediaStore.new(clubs(:cluba).id, 'Course')
+    post "/courses/uploadMap/#{course.id}",
+         params: { course: { image: fixture_file_upload('logo.png', 'image/png') } }
+    files = -> { Dir.glob(store.folder.join('*').to_s, File::FNM_DOTMATCH).select { |path| File.file?(path) }.to_h { |path| [path, File.binread(path)] } }
+    previous = files.call
+    assert store.exists?(course.id, 'image')
+
+    # A different extension, so that a partly stored upload would show up
+    Tempfile.create(['broken', '.jpg']) do |broken|
+      broken.write('not an image')
+      broken.flush
+      post "/courses/uploadMap/#{course.id}",
+           params: { course: { image: Rack::Test::UploadedFile.new(broken.path, 'image/jpeg') } }
+    end
+    assert_redirected_to "/events/uploadMaps/#{course.event_id}"
+    assert_match(/could not be converted/, flash[:alert])
+    assert_equal previous, files.call
+    assert_empty Dir.glob(store.folder.join('.upload-*').to_s), 'expected the staging directory to be removed'
+  end
+
+  test 'a new map in another format replaces the previous one' do
+    store = MediaStore.new(clubs(:cluba).id, 'Course')
+    id = courses(:race_long).id
+    logo = Rails.root.join('test/fixtures/files/logo.png')
+    assert_nil store.store(id, Rack::Test::UploadedFile.new(logo, 'image/png'))
+
+    Tempfile.create(['map', '.jpg']) do |jpg|
+      MiniMagick.convert { |convert| convert << logo.to_s << jpg.path }
+      assert_nil store.store(id, Rack::Test::UploadedFile.new(jpg.path, 'image/jpeg'))
+    end
+    assert_equal '.jpg', File.extname(store.file_path(id))
+    assert store.exists?(id, 'image')
+    assert store.all_thumbnail_sizes.all? { |size| store.exists?(id, size) }
+  end
+
   test 'uploading without a file flashes an error' do
     sign_in users(:organizer)
     course = courses(:race_long)
