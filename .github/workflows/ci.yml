@@ -62,7 +62,7 @@ jobs:
       - name: Install MySQL client headers
         run: sudo apt-get update && sudo apt-get install -y default-libmysqlclient-dev imagemagick ghostscript
 
-      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1
+      - uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1
         with:
           bundler-cache: true
 
@@ -115,7 +115,7 @@ jobs:
       - name: Install MySQL client headers
         run: sudo apt-get update && sudo apt-get install -y default-libmysqlclient-dev imagemagick ghostscript
 
-      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1
+      - uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1
         with:
           bundler-cache: true
 
@@ -141,7 +141,7 @@ jobs:
       - name: Install MySQL client headers
         run: sudo apt-get update && sudo apt-get install -y default-libmysqlclient-dev
 
-      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1
+      - uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1
         with:
           bundler-cache: true
 
@@ -153,7 +153,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1
+      - uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1
         with:
           bundler-cache: true
 
