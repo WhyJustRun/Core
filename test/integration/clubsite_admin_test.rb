@@ -321,12 +321,9 @@ class ClubsiteAdminTest < ActionDispatch::IntegrationTest
     assert_select 'input.simple-person-picker[data-user-id-target="#OfficialUserId"]'
   end
 
-  test 'officials index renders an official whose user no longer exists' do
-    officials(:member_level_one).update_columns(user_id: User.maximum(:id) + 1)
-    sign_in users(:webmaster)
-    get '/officials'
-    assert_response :success
-    assert_select 'td', text: 'Unknown user'
+  test 'a user with certifications cannot be deleted without moving them' do
+    assert_raises(ActiveRecord::InvalidForeignKey) { users(:member).delete }
+    assert Official.exists?(officials(:member_level_one).id)
   end
 
   test 'officials index redirects the executive' do
