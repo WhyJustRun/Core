@@ -41,7 +41,7 @@
       <tbody>
         <% @officials.each do |official| %>
           <tr>
-            <td><%= official.user&.name || 'Unknown user' %></td>
+            <td><%= official.user.name %></td>
             <td>
               <%= form_with scope: :official, url: "/officials/edit/#{official.id}", html: { class: 'form-inline' } do |f| %>
                 <%= f.hidden_field :user_id, value: official.user_id %>

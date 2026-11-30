@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_10_21_210000) do
+ActiveRecord::Schema[7.2].define(version: 2026_11_30_120000) do
   create_table "club_categories", id: :integer, charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
     t.string "name"
   end
@@ -271,6 +271,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_10_21_210000) do
   add_foreign_key "maps", "clubs", name: "maps_ibfk_2"
   add_foreign_key "maps", "map_standards", name: "maps_ibfk_1", on_delete: :nullify
   add_foreign_key "memberships", "users", name: "memberships_ibfk_1", on_delete: :cascade
+  add_foreign_key "officials", "users", name: "officials_ibfk_1"
   add_foreign_key "organizers", "events", name: "organizers_ibfk_3", on_delete: :cascade
   add_foreign_key "organizers", "roles", name: "organizers_ibfk_2"
   add_foreign_key "organizers", "users", name: "organizers_ibfk_1", on_delete: :cascade
