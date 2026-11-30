@@ -1,4 +1,5 @@
 require 'mini_magick'
+require 'tmpdir'
 
 # Uploaded media for club records (map images, course maps, event results
 # files), stored on the shared data volume as
@@ -78,8 +79,10 @@ class MediaStore
   end
 
   # Stores an uploaded file as <id>.<ext> and generates derived images,
-  # replacing any previous upload. Returns an error message string on
-  # rejection, nil on success (matching the legacy component's contract).
+  # replacing any previous upload. Everything is built in a staging directory
+  # first, so a file that can't be converted leaves the previous upload alone.
+  # Returns an error message string on rejection, nil on success (matching the
+  # legacy component's contract).
   def store(id, upload)
     return 'No file to create was provided.' if upload.blank?
 
@@ -88,13 +91,23 @@ class MediaStore
       return "The uploaded file format is not allowed. Please use one of #{allowed_extensions.join(',')}"
     end
 
-    delete(id)
+    id = Integer(id)
     FileUtils.mkdir_p(folder)
-    File.open(folder.join("#{Integer(id)}.#{extension}"), 'wb') do |file|
-      IO.copy_stream(upload.tempfile, file)
+    # Inside the folder, so the finished files can be renamed into place
+    Dir.mktmpdir('.upload-', folder) do |staging|
+      staging = Pathname.new(staging)
+      source = staging.join("#{id}.#{extension}")
+      File.open(source, 'wb') { |file| IO.copy_stream(upload.tempfile, file) }
+      create_images(id, source.to_s, staging)
+      replace_files(id, staging)
     end
-    build_images(id)
     nil
+  rescue MiniMagick::Error => e
+    # Still report it: the cause can be the server rather than the file
+    Rails.logger.error("Converting the #{@type} upload for #{id} failed: #{e.message}")
+    ExceptionNotifier.notify_exception(e, data: { club_id: @club_id, type: @type, id: id })
+    'The uploaded file could not be converted to an image, so it was not saved. ' \
+      'Please check the file or try a different format.'
   end
 
   # Removes the original upload and every derived image
@@ -113,15 +126,7 @@ class MediaStore
   def build_images(id)
     id = Integer(id)
     source = file_path(id)
-    return if source.nil?
-    # Non-image uploads (event results XML) have no derived images
-    return unless IMAGE_EXTENSIONS.include?(File.extname(source).delete_prefix('.').downcase)
-
-    image_path = folder.join("#{id}_image.jpg").to_s
-    create_image(source, image_path, nil)
-    all_thumbnail_sizes.each do |size|
-      create_image(image_path, folder.join("#{id}_#{size}.png").to_s, size)
-    end
+    create_images(id, source, folder) if source
   end
 
   # Cropped thumbnail (and its HiDPI double) taken from the original, used for
@@ -161,6 +166,23 @@ class MediaStore
   end
 
   private
+
+  def create_images(id, source, directory)
+    # Non-image uploads (event results XML) have no derived images
+    return unless IMAGE_EXTENSIONS.include?(File.extname(source).delete_prefix('.').downcase)
+
+    image_path = directory.join("#{id}_image.jpg").to_s
+    create_image(source, image_path, nil)
+    all_thumbnail_sizes.each do |size|
+      create_image(image_path, directory.join("#{id}_#{size}.png").to_s, size)
+    end
+  end
+
+  # Removes the previous upload's files and moves the staged ones into place
+  def replace_files(id, staging)
+    delete(id)
+    staging.children.each { |path| File.rename(path, folder.join(path.basename)) }
+  end
 
   # Port of the legacy conversion pipeline: white background for transparency,
   # progressive jpg, PDFs rendered at high density with all pages appended.
