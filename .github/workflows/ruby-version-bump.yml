@@ -50,7 +50,13 @@ jobs:
         run: |
           branch="ruby-version-bump/$LATEST"
           if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
-            echo "Branch $branch already exists; skipping"; exit 0
+            # A branch left over from a closed PR would hide this release, so fail instead
+            open_prs=$(gh pr list --head "$branch" --state open --json number --jq length)
+            if [ "$open_prs" -eq 0 ]; then
+              echo "::error::Branch $branch exists but has no open PR. Delete the branch and rerun this workflow, or update Ruby manually."
+              exit 1
+            fi
+            echo "Branch $branch already has an open PR; skipping"; exit 0
           fi
           echo "$LATEST" > .ruby-version
           sed -i "s/ruby:$CURRENT-/ruby:$LATEST-/" Dockerfile
