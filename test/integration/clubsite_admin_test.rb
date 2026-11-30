@@ -321,6 +321,14 @@ class ClubsiteAdminTest < ActionDispatch::IntegrationTest
     assert_select 'input.simple-person-picker[data-user-id-target="#OfficialUserId"]'
   end
 
+  test 'officials index renders an official whose user no longer exists' do
+    officials(:member_level_one).update_columns(user_id: User.maximum(:id) + 1)
+    sign_in users(:webmaster)
+    get '/officials'
+    assert_response :success
+    assert_select 'td', text: 'Unknown user'
+  end
+
   test 'officials index redirects the executive' do
     sign_in users(:executive)
     get '/officials'

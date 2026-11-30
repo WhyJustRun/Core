@@ -17,6 +17,7 @@ module Tools
       User.transaction do
         Membership.where(user_id: source.id).update_all(user_id: target.id)
         Organizer.where(user_id: source.id).update_all(user_id: target.id)
+        Official.where(user_id: source.id).update_all(user_id: target.id)
         Result.where(user_id: source.id).update_all(user_id: target.id)
         Privilege.where(user_id: source.id).update_all(user_id: target.id)
         Result.where(registrant_id: source.id).update_all(registrant_id: target.id)
