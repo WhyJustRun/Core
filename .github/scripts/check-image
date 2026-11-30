@@ -2,7 +2,9 @@
 # Checks a production image the way WhyJustRun deploys it: it boots, loads the schema
 # into the job's MariaDB service (the version production runs) and migrates, and talks
 # to the database over TLS like it does in production. The test jobs use the runner's
-# Ruby and MySQL client library instead, so they miss problems with the image's.
+# Ruby, MySQL client library and ImageMagick instead, so they miss problems with the
+# image's. It also converts an uploaded PDF course map, through Rails because Active
+# Storage adds its own ImageMagick policy.
 #
 # Usage: check-image IMAGE. Reads RAILS_ENV, the WJR_* settings and the rest from the
 # environment.
@@ -27,4 +29,30 @@ rails runner '
   puts "Booted Rails #{Rails.version} on Ruby #{RUBY_VERSION}, " \
        "connected to MariaDB #{connection.select_value("SELECT VERSION()")} over TLS (#{cipher}), " \
        "#{connection.tables.size} tables"
+'
+
+rails runner '
+  upload = Struct.new(:original_filename, :tempfile)
+  store = MediaStore.new(1, "Course")
+  File.open("test/fixtures/files/two_pages.pdf", "rb") do |pdf|
+    error = store.store(1, upload.new("map.pdf", pdf))
+    abort error if error
+  end
+  # Two 1 inch square pages at 288 DPI, one above the other: red, then blue
+  image = MiniMagick::Image.open(store.thumbnail_path(1, "image"))
+  abort "Unexpected PDF image size: #{image.dimensions}" unless image.dimensions == [288, 576]
+  pixels = image.get_pixels
+  red, blue = pixels[144][144], pixels[432][144]
+  abort "Unexpected PDF page colours: #{red}, #{blue}" unless red[0] > 200 && red[2] < 60 && blue[2] > 200 && blue[0] < 60
+  abort "Missing PDF thumbnails" unless store.all_thumbnail_sizes.all? { |size| store.exists?(1, size) }
+
+  # Allowing PDF must not allow the rest of what Active Storage denies
+  File.write("/tmp/page.ps", "%!PS-Adobe-3.0\nshowpage\n")
+  begin
+    MiniMagick.convert { |convert| convert << "/tmp/page.ps" << "/tmp/page.png" }
+    abort "ImageMagick converted PostScript, which its policy should deny"
+  rescue MiniMagick::Error => error
+    raise unless error.message.include?("security policy")
+  end
+  puts "Converted a PDF course map; PostScript is still denied"
 '

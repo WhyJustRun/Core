@@ -75,6 +75,7 @@ class ClubsiteUsersAdminTest < ActionDispatch::IntegrationTest
                           club_id: clubs(:clubb).id)
     membership = Membership.create!(user_id: source.id, club: clubs(:clubb), year: 2024)
     organizer_row = Organizer.create!(user_id: source.id, event: events(:cluba_training), role: roles(:organizer))
+    official_row = Official.create!(user_id: source.id, official_classification: official_classifications(:level_two))
     result_row = Result.create!(user_id: source.id, course: courses(:race_score), registrant_id: source.id)
     privilege_row = Privilege.create!(user_id: source.id, user_group: groups(:cluba_executive))
 
@@ -96,6 +97,7 @@ class ClubsiteUsersAdminTest < ActionDispatch::IntegrationTest
     # Associated rows now point at the target
     assert_equal target.id, membership.reload.user_id
     assert_equal target.id, organizer_row.reload.user_id
+    assert_equal target.id, official_row.reload.user_id
     assert_equal target.id, result_row.reload.user_id
     assert_equal target.id, result_row.registrant_id
     assert_equal target.id, privilege_row.reload.user_id

@@ -20,6 +20,10 @@ RUN apk add --no-cache \
 COPY --from=node:26-alpine /usr/local/bin/node /usr/local/bin/node
 RUN node --version
 
+# Let MiniMagick read PDFs, which Active Storage's ImageMagick policy denies.
+COPY config/imagemagick/policy.xml /etc/whyjustrun-imagemagick/policy.xml
+ENV MAGICK_CONFIGURE_PATH=/etc/whyjustrun-imagemagick
+
 RUN mkdir /application
 WORKDIR /application
 COPY Gemfile /application/Gemfile

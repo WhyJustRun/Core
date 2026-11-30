@@ -1,0 +1,13 @@
+<!--
+  Added to Active Storage's ImageMagick policy, which applies to every MiniMagick command
+  and denies PDF. Course maps can be uploaded as PDFs, so allow reading those through
+  Ghostscript. Everything else Active Storage denies (PostScript, MSL, URLs...) stays denied.
+
+  The Dockerfile puts this on MAGICK_CONFIGURE_PATH. Active Storage keeps that path after
+  its own, and the last matching rule wins. Don't use backticks in this file: ImageMagick
+  reads one as an opening quote and drops the rules after it.
+-->
+<policymap>
+  <policy domain="delegate" rights="read|execute" pattern="gs"/>
+  <policy domain="coder" rights="read" pattern="PDF"/>
+</policymap>
