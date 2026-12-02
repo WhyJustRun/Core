@@ -85,7 +85,7 @@ GEM
     bootstrap-sass (3.4.1)
       autoprefixer-rails (>= 5.2.1)
       sassc (>= 2.0.0)
-    brakeman (8.1.0)
+    brakeman (8.1.1)
       racc
     builder (3.3.0)
     capybara (3.40.0)
@@ -140,12 +140,12 @@ GEM
     haversine (0.3.2)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
-    icalendar (2.13.0)
+    icalendar (2.14.0)
       base64
       ice_cube (~> 0.16)
       logger
     ice_cube (0.17.0)
-    image_processing (2.2.0)
+    image_processing (2.2.2)
     io-console (0.9.5)
     irb (1.19.0)
       pp (>= 0.6.0)
@@ -270,7 +270,7 @@ GEM
     responders (3.2.1)
       actionpack (>= 7.0)
       railties (>= 7.0)
-    rubyzip (3.7.0)
+    rubyzip (3.7.1)
     sass-rails (6.0.0)
       sassc-rails (~> 2.1, >= 2.1.1)
     sassc (2.4.0)
@@ -282,7 +282,7 @@ GEM
       sprockets-rails
       tilt
     securerandom (0.4.1)
-    selenium-webdriver (4.52.0)
+    selenium-webdriver (4.53.0)
       base64 (~> 0.2)
       logger (~> 1.4)
       rubyzip (>= 1.2.2, < 4.0)
@@ -338,7 +338,7 @@ DEPENDENCIES
   exception_notification (~> 5.0)
   geocoder (~> 1.8.6)
   haversine (~> 0.3.2)
-  icalendar (~> 2.13.0)
+  icalendar (~> 2.14.0)
   image_processing (~> 2.2)
   jbuilder (~> 2.15.1)
   jquery-rails (~> 4.6.1)
@@ -353,7 +353,7 @@ DEPENDENCIES
   rails (~> 8.1)
   recaptcha (~> 5.21.2)
   sass-rails (~> 6.0.0)
-  selenium-webdriver (~> 4.52.0)
+  selenium-webdriver (~> 4.53.0)
   tzinfo-data
   uglifier (~> 4.2.1)
   whenever (~> 1.1.4)
