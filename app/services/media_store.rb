@@ -1,4 +1,5 @@
 require 'mini_magick'
+require 'open3'
 require 'tmpdir'
 
 # Uploaded media for club records (map images, course maps, event results
@@ -198,7 +199,9 @@ class MediaStore
         convert.density(288)
         convert.colorspace('RGB')
       end
-      convert << source
+      # Each PDF page is read on its own: ImageMagick 7.1.2-36 renders every page of a
+      # multi-page read to the same file and keeps only the first. See pdf_pages.
+      (pdf ? pdf_pages(source) : [source]).each { |page| convert << page }
       # Image operators apply once the source has been read
       convert.strip
       convert.interlace('Plane')
@@ -211,5 +214,21 @@ class MediaStore
       end
       convert << destination
     end
+  end
+
+  # The source's pages as ImageMagick page references (map.pdf[0], map.pdf[1]...),
+  # counted by Ghostscript. Falls back to the whole file if it can't be counted, so
+  # ImageMagick reports the problem. Remove once Alpine ships ImageMagick 7.1.2-37,
+  # which fixes multi-page PDF reads.
+  def pdf_pages(source)
+    output, status = Open3.capture2e('gs', '-q', '-dNODISPLAY', '-dSAFER', '-dBATCH', '-dNOPAUSE',
+                                     "--permit-file-read=#{source}", "-sFile=#{source}",
+                                     '-c', 'File (r) file runpdfbegin pdfpagecount = quit')
+    count = output.lines.last.to_s.strip
+    return [source] unless status.success? && count.match?(/\A[1-9]\d*\z/)
+
+    Array.new(Integer(count)) { |page| "#{source}[#{page}]" }
+  rescue SystemCallError
+    [source]
   end
 end
