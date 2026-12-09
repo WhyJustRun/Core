@@ -40,8 +40,8 @@ gem 'nori', '~> 2.9.1'
 
 gem "config", "~> 5.6.1"
 
-gem 'icalendar', '~> 2.13.0'
-gem "geocoder", "~> 1.8.6"
+gem 'icalendar', '~> 2.14.0'
+gem "geocoder", "~> 1.8.7"
 
 # JSON Builder
 gem 'jbuilder', '~> 2.15.1'
@@ -71,5 +71,5 @@ end
 
 group :test do
   gem 'capybara'
-  gem 'selenium-webdriver', '~> 4.52.0'
+  gem 'selenium-webdriver', '~> 4.54.0'
 end
