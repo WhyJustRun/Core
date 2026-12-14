@@ -57,7 +57,7 @@ gem "exception_notification", "~> 5.0"
 gem "pundit", "~> 2.5.2"
 
 # Image thumbnail generation (requires ImageMagick)
-gem 'image_processing', '~> 2.2'
+gem 'image_processing', '~> 2.3'
 
 # image_processing 2.x makes MiniMagick a soft dependency.
 gem 'mini_magick'
