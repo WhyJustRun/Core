@@ -145,7 +145,7 @@ GEM
       ice_cube (~> 0.16)
       logger
     ice_cube (0.18.0)
-    image_processing (2.2.2)
+    image_processing (2.3.1)
     io-console (0.9.5)
     irb (1.19.0)
       pp (>= 0.6.0)
@@ -175,7 +175,7 @@ GEM
       net-smtp
     marcel (1.2.1)
     matrix (0.4.3)
-    mini_magick (5.4.0)
+    mini_magick (5.4.1)
       logger
     mini_mime (1.1.5)
     mini_portile2 (2.8.9)
@@ -339,7 +339,7 @@ DEPENDENCIES
   geocoder (~> 1.8.7)
   haversine (~> 0.3.2)
   icalendar (~> 2.14.0)
-  image_processing (~> 2.2)
+  image_processing (~> 2.3)
   jbuilder (~> 2.15.1)
   jquery-rails (~> 4.6.1)
   json (< 4)
