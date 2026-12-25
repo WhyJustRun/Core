@@ -4,7 +4,7 @@ gem 'rails', '~> 8.1'
 gem 'mysql2', '~> 0.5.7'
 
 # Use the Puma web server
-gem 'puma', '~> 8.1'
+gem 'puma', '~> 8.2'
 
 # MySQL Session store
 
@@ -71,5 +71,5 @@ end
 
 group :test do
   gem 'capybara'
-  gem 'selenium-webdriver', '~> 4.54.0'
+  gem 'selenium-webdriver', '~> 4.55.0'
 end
